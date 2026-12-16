@@ -22,11 +22,11 @@ export const projects: {
     isPrivate: true,
   },
   {
-    title: "Stormchaser",
+    title: "dials",
     description:
-      "Quantitative weather prediction-market trading system for Kalshi. Ensemble forecasting (NWS, GFS, ECMWF) with per-city bias correction, inverse-MAE model weighting, and Student-t probability distributions over temperature brackets. Python data pipelines, PostgreSQL, automated Telegram alerts, deployed on a self-managed Hetzner VPS.",
-    category: "Quantitative Trading",
-    date: "2025 – present",
+      "Private real-time market-data and research platform for crypto derivatives. Records order books, trades, funding, open interest and options from eight exchanges, with point-in-time storage so backtests can't see the future, and tests hypotheses with pre-registered, held-out evaluation. Built with a multi-agent workflow: Claude Code builds and deploys behind approval gates, OpenAI Codex audits in a sandboxed worktree. TypeScript, Node.js, Python, DuckDB, Polars, systemd, Tailscale.",
+    category: "Data / AI Engineering",
+    date: "2026 – present",
     isPrivate: true,
   },
   {
@@ -168,17 +168,19 @@ export const skills: Record<string, string[]> = {
     "Vector search",
     "Agentic workflows",
     "pandas",
+    "DuckDB",
+    "Polars",
   ],
   Infrastructure: [
     "Vercel",
     "Cloudflare",
     "Neon",
     "Railway",
-    "Hetzner VPS",
     "Docker",
     "systemd",
+    "Tailscale",
     "Stripe",
     "Clerk",
   ],
-  Tools: ["Git", "Linux", "pnpm", "uv", "Figma"],
+  Tools: ["Git", "Linux", "pnpm", "uv", "OpenAI Codex", "Figma"],
 };
