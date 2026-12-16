@@ -12,11 +12,6 @@ export const ppEditorialNew = localFont({
       weight: "400",
       style: "italic",
     },
-    {
-      path: "../app/fonts/PPEditorialNew-Ultrabold.otf",
-      weight: "800",
-      style: "normal",
-    },
   ],
   variable: "--font-pp-editorial-new",
 });

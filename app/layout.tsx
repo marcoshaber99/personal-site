@@ -4,8 +4,8 @@ import "./globals.css";
 import "./prism-theme.css";
 import { ThemeProvider } from "@/providers/theme-provider";
 import { GeistSans } from "geist/font/sans";
-import { GeistMono } from "geist/font/mono";
 import { ppEditorialNew } from "@/lib/fonts";
+import { siteOpenGraph } from "@/lib/sharing";
 import { Header } from "@/components/header";
 import Footer from "@/components/footer";
 
@@ -17,12 +17,9 @@ export const metadata: Metadata = {
   },
   description:
     "Marco Haber — full-stack developer building web and AI products from Limassol, Cyprus.",
-  openGraph: {
-    type: "website",
-    locale: "en_US",
-    url: "https://www.marcohaber.dev",
-    siteName: "Marco Haber",
-  },
+  alternates: { canonical: "/" },
+  icons: { apple: { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" } },
+  openGraph: siteOpenGraph,
   twitter: {
     card: "summary_large_image",
   },
@@ -51,10 +48,10 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${GeistSans.variable} ${GeistMono.variable} ${ppEditorialNew.variable} font-sans`}
+      className={`${GeistSans.variable} ${ppEditorialNew.variable} font-sans`}
     >
       <body className="flex min-h-screen flex-col">
-        <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
+        <ThemeProvider attribute="class" defaultTheme="dark" enableSystem disableTransitionOnChange>
           <Header />
           <main className="flex-1">{children}</main>
           <Footer />

@@ -46,7 +46,7 @@ export default function NewsletterSignup() {
             placeholder="Email address"
             required
             autoComplete="email"
-            className="min-w-0 flex-1 bg-transparent py-2 text-sm text-foreground outline-none placeholder:text-muted-foreground/70 focus-visible:ring-0 focus-visible:ring-offset-0"
+            className="min-w-0 flex-1 bg-transparent py-2 text-sm text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-0 focus-visible:ring-offset-0"
           />
           <input type="hidden" name="embed" value="1" />
           <button

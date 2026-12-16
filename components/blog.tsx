@@ -10,7 +10,7 @@ export default function Blog() {
 
   return (
     <Section id="writing" label="Writing">
-      <BlogPostsList posts={posts} />
+      <BlogPostsList posts={posts} heading="h3" />
       <Link
         href="/blog"
         className="link mt-6 inline-block text-sm text-muted-foreground hover:text-foreground"

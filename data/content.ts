@@ -6,6 +6,8 @@ export const tagline: string = "Building web and AI products from Limassol";
 export const projects: {
   title: string;
   description: string;
+  stack: string;
+  status?: string;
   link?: string;
   github?: string;
   category: string;
@@ -15,7 +17,8 @@ export const projects: {
   {
     title: "Klio",
     description:
-      "WhatsApp assistant for estate agents in Cyprus, live at kliohq.com with a public demo. Answers buyers in their own language (Greek, English, Russian, Arabic) strictly from the agent's listings, qualifies budget, area and timeline as the conversation flows, hands price talk to a human, and books viewings the agent approves with one tap from their dashboard. Next.js, Convex, Vercel AI SDK with Claude, WhatsApp Business Cloud API.",
+      "WhatsApp assistant for estate agents in Cyprus, live at kliohq.com with a public demo. Answers buyers in their own language (Greek, English, Russian, Arabic) strictly from the agent's listings, qualifies budget, area and timeline as the conversation flows, hands price talk to a human, and books viewings the agent approves with one tap from their dashboard.",
+    stack: "Next.js, Convex, Vercel AI SDK with Claude, WhatsApp Business Cloud API.",
     link: "https://kliohq.com",
     category: "AI / SaaS",
     date: "2025 – present",
@@ -24,7 +27,8 @@ export const projects: {
   {
     title: "dials",
     description:
-      "Private real-time market-data and research platform for crypto derivatives. Records order books, trades, funding, open interest and options from eight exchanges, with point-in-time storage so backtests can't see the future, and tests hypotheses with pre-registered, held-out evaluation. Built with a multi-agent workflow: Claude Code builds and deploys behind approval gates, OpenAI Codex audits in a sandboxed worktree. TypeScript, Node.js, Python, DuckDB, Polars, systemd, Tailscale.",
+      "Private real-time market-data and research platform for crypto derivatives. Records order books, trades, funding, open interest and options from eight exchanges, with point-in-time storage so backtests can't see the future, and tests hypotheses with pre-registered, held-out evaluation. Built with a multi-agent workflow: Claude Code builds and deploys behind approval gates, OpenAI Codex audits in a sandboxed worktree.",
+    stack: "TypeScript, Node.js, Python, DuckDB, Polars, systemd, Tailscale.",
     category: "Data / AI Engineering",
     date: "2026 – present",
     isPrivate: true,
@@ -32,7 +36,9 @@ export const projects: {
   {
     title: "ProfitScan",
     description:
-      "SaaS profitability-analysis tool that ingests financial files, allocates shared expenses across transactions using configurable rules, and reports net profit per product, customer and region. Next.js, FastAPI, PostgreSQL on Neon, Cloudflare R2, Clerk. Live in production at profitscan.app.",
+      "SaaS profitability-analysis tool that ingests financial files, allocates shared expenses across transactions using configurable rules, and reports net profit per product, customer and region.",
+    stack: "Next.js, FastAPI, PostgreSQL on Neon, Cloudflare R2, Clerk.",
+    status: "Live in production at profitscan.app.",
     link: "https://profitscan.app",
     category: "SaaS",
     date: "2025 – present",
@@ -41,7 +47,8 @@ export const projects: {
   {
     title: "Seafloor",
     description:
-      "Open-source 3D maritime emissions globe visualizing six years of EU THETIS-MRV vessel CO2 data. Built with React Three Fiber, Three.js and WebGL, served from Cloudflare Pages, with a Python pipeline preparing the dataset.",
+      "Open-source 3D maritime emissions globe visualizing six years of EU THETIS-MRV vessel CO2 data.",
+    stack: "Built with React Three Fiber, Three.js and WebGL, served from Cloudflare Pages, with a Python pipeline preparing the dataset.",
     link: "https://seafloor.pages.dev",
     github: "https://github.com/marcoshaber99/seafloor",
     category: "Data Visualization",

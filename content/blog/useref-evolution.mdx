@@ -11,7 +11,7 @@ The useRef hook is a useful tool in React for accessing DOM elements and storing
 I'm using JavaScript for the examples in this blog post for simplicity and clarity, but I recommend using TypeScript for your projects.
 </Callout>
 
-### Basic useRef Usage
+## Basic useRef Usage
 
 Before we check out the new React 19 changes, let's start with a simple example of how we've been using `useRef` up until now:
 
@@ -42,7 +42,7 @@ When you click the button, `inputRef.current` gives us access to the actual inpu
 
 This is particularly useful when you need to interact with DOM elements directly, like focusing inputs, playing videos, or measuring element dimensions.
 
-### Using refs with Custom Components
+## Using refs with Custom Components
 
 If you try to pass a ref directly to your own component like this:
 
@@ -96,7 +96,7 @@ function Form() {
 }
 ```
 
-### The New Way in React 19
+## The New Way in React 19
 
 React 19 simplifies this by <Mark>making refs work like any other prop</Mark>. You can now directly access `ref` as a prop in your function components without using `forwardRef`:
 
@@ -125,7 +125,7 @@ function Form() {
 }
 ```
 
-#### This new approach:
+### This new approach:
 
 - Eliminates the need for `forwardRef`
 - Makes refs behave like regular props
@@ -133,7 +133,7 @@ function Form() {
 
 In future versions, `forwardRef` will be deprecated and eventually removed.
 
-### Resources
+## Resources
 
 - [React 19 Blog Post](https://react.dev/blog)
 - [useRef Documentation](https://react.dev/reference/react/useRef)

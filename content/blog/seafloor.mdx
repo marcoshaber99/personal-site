@@ -21,7 +21,7 @@ I wanted to see what it looks like on a globe.
 Seafloor covers 2018 to 2024. Around 86,000 vessel-year records total.
 </Callout>
 
-### The data
+## The data
 
 THETIS-MRV is the EU's public ship emissions database, run by EMSA. Every large ship entering an EU port has to report its annual emissions. Not voluntary. EU law. Around 12,000 vessels per year, each with CO₂ totals, fuel consumption, distance traveled, ship type, operating company, and flag state.
 
@@ -31,7 +31,7 @@ On the globe, this is immediately visible. The biggest clusters aren't in Europe
 
 2024 is also a turning point. That's the first year ships had to pay for their emissions under the EU Emissions Trading System. Around €65-70 per tonne of CO₂. At full ETS rates, MSC Shipmanagement Ltd, one of three MSC entities in the database, faces €373 million in annual carbon costs across 374 vessels. In 2024, companies owe 40% of that. It rises to 70% in 2025 and 100% from 2026.
 
-### Rendering 12,000 ships
+## Rendering 12,000 ships
 
 The naive approach would be to create a mesh for each vessel. That's 12,000 draw calls per frame, which is roughly 11,900 too many for 60fps.
 
@@ -43,7 +43,7 @@ Switching years is just swapping the buffer. No geometry rebuild, no new meshes.
 
 The stack is React Three Fiber and Three.js, running on Next.js with a static export.
 
-### Why binary, not JSON
+## Why binary, not JSON
 
 The first version used JSON. About 4MB per year, thousands of objects to parse, all of which had to be converted into typed arrays before the GPU could touch them.
 
@@ -51,13 +51,13 @@ The binary format skips all of that. Each year is a flat file of 11 floats per v
 
 Vessel names and metadata that the UI needs live in a separate JSON index. The binary handles rendering. The JSON handles lookups.
 
-### The zoom problem
+## The zoom problem
 
 At overview zoom, the globe looks cinematic. Dense clusters glow, you can see the global pattern. But zoom into one of those clusters and it falls apart. Soft circular falloff on each point, additive blending stacking brightness, bloom amplifying all of it. Instead of individual ships, you get a white blur.
 
 The fix was making everything zoom-aware. Point size scales inversely with camera distance. The fragment shader tightens its edge falloff when you're close. Bloom intensity drops. At far zoom, clusters glow. At close zoom, you see distinct dots with subtle color. The transition is smooth because all three parameters read from the same camera distance uniform.
 
-### What you can actually do with it
+## What you can actually do with it
 
 You can search for any vessel by name or IMO number. The globe rotates to center on it and shows a detail card with emissions data. You can search by company to highlight an entire fleet. MSC's 374 ships light up across a dozen flag states.
 
@@ -72,7 +72,7 @@ The whole thing runs client-side. Static export, no server, no API. The data fil
   href="https://seafloor.pages.dev/" 
 />
 
-### Source
+## Source
 
 The repo is open source. The data pipeline, the shaders, the binary format, all of it.
 

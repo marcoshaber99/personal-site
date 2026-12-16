@@ -1,11 +1,14 @@
 import { Metadata } from "next";
 import { getAllPosts } from "@/lib/blog";
+import { siteOpenGraph } from "@/lib/sharing";
 import { BlogPostsList } from "@/components/blog-posts-list";
 import { Container } from "@/components/container";
 
 export const metadata: Metadata = {
   title: "Writing",
   description: "Notes on web development, tools, and things I'm learning.",
+  alternates: { canonical: "/blog" },
+  openGraph: { ...siteOpenGraph, url: "/blog" },
 };
 
 export default function BlogPage() {
@@ -22,7 +25,7 @@ export default function BlogPage() {
         </p>
       </div>
       <div className="mt-14">
-        <BlogPostsList posts={posts} />
+        <BlogPostsList posts={posts} heading="h2" />
       </div>
     </Container>
   );

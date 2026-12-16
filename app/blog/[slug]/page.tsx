@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { Metadata } from "next";
+import { GeistMono } from "geist/font/mono";
 import { MDXRemote, MDXRemoteProps } from "next-mdx-remote/rsc";
 import { getAllPostSlugs, getPostBySlug } from "@/lib/blog";
 import { Mark } from "@/components/mark";
@@ -13,6 +14,7 @@ import rehypePrism from "rehype-prism-plus";
 import Link from "next/link";
 import { Container } from "@/components/container";
 import { formatDate } from "@/lib/format";
+import { postImage, siteOpenGraph } from "@/lib/sharing";
 
 const components: MDXRemoteProps["components"] = {
   Mark,
@@ -63,31 +65,21 @@ export async function generateMetadata({
     };
   }
 
-  const ogImage = `/og/${slug}-og.webp`;
+  const url = `/blog/${slug}`;
 
   return {
     title: post.title,
     description: post.excerpt,
+    alternates: { canonical: url },
     openGraph: {
+      ...siteOpenGraph,
+      url,
       title: post.title,
       description: post.excerpt,
       type: "article",
       publishedTime: post.date,
       authors: ["Marco Haber"],
-      images: [
-        {
-          url: ogImage,
-          width: 1200,
-          height: 630,
-          alt: post.title,
-        },
-      ],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: post.title,
-      description: post.excerpt,
-      images: [ogImage],
+      images: [postImage(slug, post.title)],
     },
   };
 }
@@ -106,14 +98,14 @@ export default async function BlogPost({
   return (
     <Container>
       <BlogSchema slug={slug} />
-      <article className="pt-6 sm:pt-10">
+      <article className={`${GeistMono.variable} mx-auto max-w-[38rem] pt-6 sm:pt-10`}>
         <Link
           href="/blog"
           className="text-sm text-muted-foreground transition-colors hover:text-foreground"
         >
           ← Writing
         </Link>
-        <h1 className="mt-8 font-display text-[2.25rem] leading-[1.1] tracking-tight text-foreground sm:text-[2.75rem]">
+        <h1 className="mt-8 text-balance font-display text-[2.25rem] leading-[1.1] tracking-tight text-foreground sm:text-[2.75rem]">
           {post.title}
         </h1>
         <p className="mt-4 text-sm tabular-nums text-muted-foreground">
@@ -121,7 +113,7 @@ export default async function BlogPost({
           <span aria-hidden="true"> · </span>
           {post.readTime} min read
         </p>
-        <div className="prose prose-neutral mt-12 max-w-none dark:prose-invert prose-headings:font-medium prose-headings:tracking-tight prose-h2:mt-12 prose-h2:text-2xl prose-h3:text-xl prose-p:leading-7 prose-p:text-foreground/85 prose-strong:font-medium prose-strong:text-foreground prose-img:rounded-[3px] prose-hr:border-border prose-blockquote:border-l-border prose-blockquote:font-normal prose-blockquote:not-italic prose-blockquote:text-muted-foreground">
+        <div className="prose prose-neutral mt-12 max-w-none dark:prose-invert prose-headings:text-balance prose-headings:font-medium prose-headings:tracking-tight prose-h2:mt-12 prose-h2:text-2xl prose-h3:text-xl prose-p:leading-7 prose-p:text-foreground/85 prose-strong:font-medium prose-strong:text-foreground prose-img:rounded-[3px] prose-hr:border-border prose-blockquote:border-l-border prose-blockquote:font-normal prose-blockquote:not-italic prose-blockquote:text-muted-foreground">
           <MDXRemote
             source={post.content}
             components={components}

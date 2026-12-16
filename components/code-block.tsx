@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Check, Copy } from "lucide-react";
 
 export function CodeBlock({
@@ -10,6 +10,19 @@ export function CodeBlock({
   className?: string;
 }) {
   const [copied, setCopied] = useState(false);
+  const scroller = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = scroller.current;
+    if (!el) return;
+    const update = () => {
+      el.tabIndex = el.scrollWidth > el.clientWidth ? 0 : -1;
+    };
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    document.fonts.ready.then(update);
+    return () => observer.disconnect();
+  }, []);
 
   const textOf = (node: React.ReactNode): string => {
     if (typeof node === "string") return node;
@@ -45,7 +58,7 @@ export function CodeBlock({
           <Copy className="h-3.5 w-3.5" strokeWidth={1.75} />
         )}
       </button>
-      <div className="overflow-x-auto">
+      <div ref={scroller} className="overflow-x-auto focus-visible:ring-inset">
         <pre className="!m-0 block overflow-visible !border-0 !bg-transparent p-4 font-mono text-[13px] leading-relaxed sm:text-sm">
           {children}
         </pre>

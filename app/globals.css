@@ -26,7 +26,6 @@
   }
 
   html {
-    scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
   }
 
@@ -41,6 +40,12 @@
 
   :focus-visible {
     @apply outline-none ring-1 ring-ring ring-offset-2 ring-offset-background rounded-sm;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      transition: none !important;
+    }
   }
 }
 

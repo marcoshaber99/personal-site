@@ -6,9 +6,9 @@ export default function About() {
       <h1 className="font-display text-[3.25rem] italic leading-[0.95] tracking-tight text-foreground sm:text-[4rem]">
         Marco Haber
       </h1>
-      <p className="mt-4 text-lg text-muted-foreground sm:text-xl">{tagline}</p>
+      <p className="mt-4 text-balance text-lg text-muted-foreground sm:text-xl">{tagline}</p>
 
-      <div className="mt-9 max-w-[58ch] space-y-4 text-[15px] leading-7 text-foreground/80 sm:text-base">
+      <div className="mt-9 max-w-[58ch] space-y-4 text-[15px] leading-7 text-foreground/80 sm:text-base/7">
         {about.split("\n\n").map((paragraph, i) => (
           <p key={i}>{paragraph}</p>
         ))}
