@@ -2,19 +2,15 @@
 title: "Mapping shipping emissions without coordinates"
 date: "2026-02-28"
 updated: "2026-12-22"
-excerpt: "I built Seafloor from eight years of EU emissions reports. A ship's port of registry only gets you so far."
+excerpt: "How I built Seafloor to explore eight years of EU shipping emissions, from the whole fleet down to a single ship."
 readTime: 4
 ---
 
-There's a container ship called *Baltic Shearwater* on row 2,782 of the EU's 2024 shipping emissions spreadsheet. Its port of registry is Limassol, where I'm based.
+The European Maritime Safety Agency publishes [emissions reports](https://mrv.emsa.europa.eu/#public/emission-report) for ships that visit European ports. You can download them as Excel files, one for each year.
 
-Search the 2025 spreadsheet for *Baltic Shearwater* and you won't find it. Search for its [IMO number](https://www.imo.org/en/ourwork/iiis/pages/imo-identification-number-schemes.aspx), `9313228`, and there it is on row 4,017. It's now called *MSC Vulcano II* and the port of registry is Monrovia, Liberia.
+Look up a ferry or a container ship and you can see how much fuel it used, how many hours it spent at sea and how much CO₂ it reported. If you're curious about the same ship a year earlier, you open another spreadsheet and go looking for it again.
 
-If I put those two rows on a globe and animate a dot between them, it looks like I've tracked a ship sailing from Cyprus to Liberia. I have no idea if it ever made that trip.
-
-## Where the dots go
-
-I built [Seafloor](https://seafloor.pages.dev/) in February because I wanted to see what the EU's shipping emissions data looked like on a globe. When I came back to it in December to add 2025, the European Maritime Safety Agency had revised the older files too. I downloaded [fresh copies of all eight spreadsheets](https://mrv.emsa.europa.eu/#public/emission-report), covering 2018 through 2025.
+I built [Seafloor](https://seafloor.pages.dev/) so I could see the whole fleet on a globe, click on a ship and follow its emissions over time. It covers eight years, from 2018 through 2025.
 
 <figure>
   <a href="https://seafloor.pages.dev/#globe?year=2025">
@@ -23,35 +19,49 @@ I built [Seafloor](https://seafloor.pages.dev/) in February because I wanted to 
   <figcaption>Each dot is one ship. Warmer colors mean more CO₂ reported that year.</figcaption>
 </figure>
 
-The [THETIS-MRV reports](https://github.com/marcoshaber99/seafloor/blob/3433bb937d0a088fd176abde44b5f3766e153edf/docs/data.md) tell me how much fuel a ship burned and how much CO₂ it reported. They don't give me coordinates or a route. They do have a column called `Port of Registry`.
+## Where the dots go
 
-I use a [lookup table](https://github.com/marcoshaber99/seafloor/blob/3433bb937d0a088fd176abde44b5f3766e153edf/scripts/geo_lookup.py) to match those ports to countries. That's why you see 2,334 dots next to Liberia. You can't tell from this picture how much CO₂ ships emitted off the Liberian coast.
+The awkward part of putting ships on a globe is that the [THETIS-MRV reports](https://github.com/marcoshaber99/seafloor/blob/3433bb937d0a088fd176abde44b5f3766e153edf/docs/data.md) don't tell me where they sailed. The closest thing I have to a location is a column called `Port of Registry`.
 
-Of the 15,507 ships that reported positive CO₂ in 2025, I couldn't place 1,341. That's the “off map” count in the top left. You can still look those ships up and their emissions count toward the total. Otherwise, fixing a typo in my lookup could change how much CO₂ the entire fleet appeared to have emitted.
+I use a [lookup table](https://github.com/marcoshaber99/seafloor/blob/3433bb937d0a088fd176abde44b5f3766e153edf/scripts/geo_lookup.py) to match each port to a country and group the ships there. A ship that lists Monrovia, for example, gets a dot next to Liberia.
 
-## Moving 14,166 dots
+That puts 2,334 ships in the Liberian group in 2025. I couldn't tell you how many of them actually sailed past the Liberian coast that year.
+
+I couldn't place 1,341 ships in 2025. That's the “off map” count in the top left. You can still look them up and their emissions count toward the total. Otherwise, fixing a typo in my lookup table could change how much CO₂ the whole fleet appeared to have emitted.
+
+## Switching years
 
 In the first version I made the dots glow. I liked how it looked until I zoomed in and tried to pick a ship out of a white blur.
 
-Now I lay them out in a spiral, like the seeds in a sunflower. The ships that reported the most CO₂ sit near the center. A ship's rank can change quite a bit from one year to the next, so its dot needs to move.
+Now I lay out each group in a spiral, like the seeds in a sunflower. The ships that reported the most CO₂ sit near the center. When you switch years, a dot can move closer to the center or further out as the ship's rank changes.
 
-A ship keeps its IMO number even if its name, owner or flag changes. That's how I know [these two reports](https://seafloor.pages.dev/#globe?year=2025&from=2024&imo=9313228) belong to the same ship.
+Sometimes the ship changes registries, too. In the 2024 spreadsheet there's a container ship called *Baltic Shearwater*, registered in Limassol, Cyprus. Try looking it up by name in 2025 and it seems to have disappeared.
 
-For the animation I [match on both the IMO number and the registry](https://github.com/marcoshaber99/seafloor/blob/3433bb937d0a088fd176abde44b5f3766e153edf/lib/instances.ts#L107-L122). A ship that stays in the same group moves to its new spot. For *Baltic Shearwater*, the dot fades out near Cyprus and another one appears near Liberia.
+Each ship has a permanent identifier called an [IMO number](https://www.imo.org/en/ourwork/iiis/pages/imo-identification-number-schemes.aspx). [Follow that number into 2025](https://seafloor.pages.dev/#globe?year=2025&from=2024&imo=9313228) and there it is, now called *MSC Vulcano II* and registered in Monrovia, Liberia.
 
-I draw all the ships with one Three.js `InstancedMesh`. A shader on the GPU moves each dot between its old and new positions. The fiddly bit was getting clicks to work halfway through a move.
+If I animated that dot from Cyprus to Liberia, it would look like I'd tracked a ship making that trip. I have no idea if it ever did.
 
-Say you click a dot as it passes under your cursor. The position I've stored for that ship is where it'll end up, which might be several dots away. So if you click during the animation, I [repeat the calculation on the CPU](https://github.com/marcoshaber99/seafloor/blob/3433bb937d0a088fd176abde44b5f3766e153edf/components/globe/VesselLayer.tsx#L29-L55) to find the ship under your cursor at that instant.
+So I only move a dot when [both the IMO number and the registry match](https://github.com/marcoshaber99/seafloor/blob/3433bb937d0a088fd176abde44b5f3766e153edf/lib/instances.ts#L107-L122). In this case the dot fades out near Cyprus and another one appears near Liberia.
+
+## Clicking a moving dot
+
+I draw all the ships with one Three.js `InstancedMesh`. I give the graphics card the start and end positions for each dot and a shader works out where to draw it on each frame.
+
+The fiddly bit was getting clicks to work. Halfway through a move, the dot under your cursor might be several dots away from where it'll end up. Checking against the end positions could open the wrong ship's report.
+
+So when you click during an animation, I [repeat the shader's calculation on the CPU](https://github.com/marcoshaber99/seafloor/blob/3433bb937d0a088fd176abde44b5f3766e153edf/components/globe/VesselLayer.tsx#L29-L55) to find the ship under your cursor at that instant.
 
 ## Did emissions go up?
+
+When I first built Seafloor in February, the data went up to 2024. By the time I came back in December to add 2025, the agency had revised the older spreadsheets too. I downloaded a fresh set and compared the two most recent years.
 
 Adding up the full-year reports, I get 147.2 million tonnes of CO₂ in 2024 and 152.2 million in 2025. That's a **3.38% increase**.
 
 But the list of ships changed. The EU [expanded reporting in 2025](https://climate.ec.europa.eu/areas-action/transport-decarbonisation/reducing-emissions-shipping-sector/faq-monitoring-reporting-and-verification-maritime-transport-emissions_en) to include offshore vessels and smaller general cargo ships. I wanted to know what happened to the ships I could follow from one year to the next.
 
-I found 10,052 ships that reported positive CO₂ in both years. Together, they reported **3.50% less**. They could have sailed fewer miles. I'd need more than two annual totals to say they'd become more efficient.
+I found 10,052 ships that reported positive CO₂ in both years. Together, they reported **3.50% less**. That alone tells me very little about efficiency. They could simply have sailed fewer miles.
 
-That's why [Compare](https://seafloor.pages.dev/#globe?year=2025&from=2024) shows both figures. Select Liberia and the comparison narrows to the 1,510 ships that appear in the Liberian group both years.
+You can see both figures in [Compare](https://seafloor.pages.dev/#globe?year=2025&from=2024). Select Liberia and you get a line for each of the 1,510 ships that appear in the Liberian group in both years.
 
 <figure>
   <a href="https://seafloor.pages.dev/#globe?year=2025&from=2024&registry=LR">
@@ -60,13 +70,11 @@ That's why [Compare](https://seafloor.pages.dev/#globe?year=2025&from=2024) show
   <figcaption>Liberia, 2024 to 2025. Each line is one ship. Blue means it reported less CO₂ and orange means more. Longer lines show larger changes in tonnes.</figcaption>
 </figure>
 
-*MSC Vulcano II* is one of the 10,052 ships in the first comparison. It doesn't get a line in this one. In 2024 it was still registered here in Limassol.
-
-Even matching the ship by name *before* it changed names would have been tricky. In the [2018 report](https://seafloor.pages.dev/#globe?year=2018&imo=9313228) it's listed as *Baltic Shearewater*. There's an extra “e” in there.
+*MSC Vulcano II* is one of the 10,052 ships in the first comparison. It doesn't get a line in this one. In 2024 it was still registered in Cyprus.
 
 ---
 
-*Correction.* In the original post I estimated what one company owed under the EU Emissions Trading System. The reports give me tonnes of CO₂. The [€70 per tonne](https://github.com/marcoshaber99/seafloor/blob/dc844072c64f5fed71e866bf5ef610870c67fbd9/scripts/parse_thetis.py#L34-L35) came from a constant in my Python script. I can't tell what the company paid from these files, so I've removed the estimate.
+*Correction.* I removed an estimate of one company's costs under the EU Emissions Trading System. The reports give me tonnes of CO₂. The [€70 per tonne](https://github.com/marcoshaber99/seafloor/blob/dc844072c64f5fed71e866bf5ef610870c67fbd9/scripts/parse_thetis.py#L34-L35) I used came from a constant in my Python script. The files don't say what the company paid.
 
 <LinkCard title="Open Seafloor" href="https://seafloor.pages.dev/" />
 <LinkCard title="Source code and data" href="https://github.com/marcoshaber99/seafloor" />
