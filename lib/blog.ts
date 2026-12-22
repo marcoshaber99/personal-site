@@ -8,6 +8,7 @@ export type BlogPost = {
   slug: string;
   title: string;
   date: string;
+  updated?: string;
   excerpt: string;
   readTime: number;
   content: string;
@@ -33,6 +34,7 @@ export function getAllPosts(): BlogPostMeta[] {
         slug,
         title: data.title,
         date: data.date,
+        updated: data.updated,
         excerpt: data.excerpt,
         readTime: data.readTime,
       };
@@ -57,6 +59,7 @@ export function getPostBySlug(slug: string): BlogPost | null {
     slug,
     title: data.title,
     date: data.date,
+    updated: data.updated,
     excerpt: data.excerpt,
     readTime: data.readTime,
     content,

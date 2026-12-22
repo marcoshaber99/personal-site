@@ -47,7 +47,7 @@ export const projects: {
   {
     title: "Seafloor",
     description:
-      "Open-source 3D maritime emissions globe visualizing six years of EU THETIS-MRV vessel CO2 data.",
+      "Open-source globe of CO₂ emissions reported by 25,417 ships under EU THETIS-MRV from 2018 to 2025. Explore individual ships and compare the same fleet across years.",
     stack: "Built with React Three Fiber, Three.js and WebGL, served from Cloudflare Pages, with a Python pipeline preparing the dataset.",
     link: "https://seafloor.pages.dev",
     github: "https://github.com/marcoshaber99/seafloor",

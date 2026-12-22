@@ -6,7 +6,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   
   const blogUrls = posts.map((post) => ({
     url: `https://www.marcohaber.dev/blog/${post.slug}`,
-    lastModified: new Date(post.date),
+    lastModified: new Date(post.updated ?? post.date),
     changeFrequency: "monthly" as const,
     priority: 0.7,
   }));

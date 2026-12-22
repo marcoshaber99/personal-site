@@ -1,89 +1,72 @@
 ---
-title: "Visualizing EU Shipping Emissions on a 3D Globe"
+title: "Mapping shipping emissions without coordinates"
 date: "2026-02-28"
-excerpt: "How I turned 7 years of EU maritime emissions data into an interactive WebGL globe. The data, the rendering challenges, and what the patterns actually reveal."
-readTime: 7
+updated: "2026-12-22"
+excerpt: "I built Seafloor from eight years of EU emissions reports. A ship's port of registry only gets you so far."
+readTime: 4
 ---
 
-The EU publishes every large ship's annual CO₂ emissions in a spreadsheet.
+There's a container ship called *Baltic Shearwater* on row 2,782 of the EU's 2024 shipping emissions spreadsheet. Its port of registry is Limassol, where I'm based.
 
-It's called THETIS-MRV. Around 12,000 vessels per year, going back to 2018. How much fuel each ship burned, how much CO₂ it produced, who operates it, what flag it sails under. All public, all free.
+Search the 2025 spreadsheet for *Baltic Shearwater* and you won't find it. Search for its [IMO number](https://www.imo.org/en/ourwork/iiis/pages/imo-identification-number-schemes.aspx), `9313228`, and there it is on row 4,017. It's now called *MSC Vulcano II* and the port of registry is Monrovia, Liberia.
 
-Nobody really looks at it.
+If I put those two rows on a globe and animate a dot between them, it looks like I've tracked a ship sailing from Cyprus to Liberia. I have no idea if it ever made that trip.
 
-The data sits in Excel files on EMSA's website. If you want to compare shipping companies or see how emissions shifted during COVID, you're scrolling through thousands of rows. There's no visual, no map, no way to get the big picture.
+## Where the dots go
 
-I wanted to see what it looks like on a globe.
+I built [Seafloor](https://seafloor.pages.dev/) in February because I wanted to see what the EU's shipping emissions data looked like on a globe. When I came back to it in December to add 2025, the European Maritime Safety Agency had revised the older files too. I downloaded [fresh copies of all eight spreadsheets](https://mrv.emsa.europa.eu/#public/emission-report), covering 2018 through 2025.
 
-![Seafloor globe visualization showing EU shipping emissions](/blog/globe.webp)
+<figure>
+  <a href="https://seafloor.pages.dev/#globe?year=2025">
+    <img src="/blog/globe.webp" width="1960" height="1480" className="mb-3" alt="Seafloor's 2025 globe centered on the Atlantic. The largest visible group is Liberia, with 2,334 ships." />
+  </a>
+  <figcaption>Each dot is one ship. Warmer colors mean more CO₂ reported that year.</figcaption>
+</figure>
 
-<Callout type="info">
-Seafloor covers 2018 to 2024. Around 86,000 vessel-year records total.
-</Callout>
+The [THETIS-MRV reports](https://github.com/marcoshaber99/seafloor/blob/3433bb937d0a088fd176abde44b5f3766e153edf/docs/data.md) tell me how much fuel a ship burned and how much CO₂ it reported. They don't give me coordinates or a route. They do have a column called `Port of Registry`.
 
-## The data
+I use a [lookup table](https://github.com/marcoshaber99/seafloor/blob/3433bb937d0a088fd176abde44b5f3766e153edf/scripts/geo_lookup.py) to match those ports to countries. That's why you see 2,334 dots next to Liberia. You can't tell from this picture how much CO₂ ships emitted off the Liberian coast.
 
-THETIS-MRV is the EU's public ship emissions database, run by EMSA. Every large ship entering an EU port has to report its annual emissions. Not voluntary. EU law. Around 12,000 vessels per year, each with CO₂ totals, fuel consumption, distance traveled, ship type, operating company, and flag state.
+Of the 15,507 ships that reported positive CO₂ in 2025, I couldn't place 1,341. That's the “off map” count in the top left. You can still look those ships up and their emissions count toward the total. Otherwise, fixing a typo in my lookup could change how much CO₂ the entire fleet appeared to have emitted.
 
-The flag state part is interesting. Ships aren't registered where their owners are. Greek companies register in Liberia. German companies flag in the Marshall Islands. Open registries. Lower taxes, less regulation. Panama, Liberia, and the Marshall Islands are the world's largest open registries. In this dataset, more vessels fly those three flags than any others.
+## Moving 14,166 dots
 
-On the globe, this is immediately visible. The biggest clusters aren't in Europe or East Asia. They're in Central America, West Africa, and the Central Pacific. The geography tells you how the maritime industry actually works.
+In the first version I made the dots glow. I liked how it looked until I zoomed in and tried to pick a ship out of a white blur.
 
-2024 is also a turning point. That's the first year ships had to pay for their emissions under the EU Emissions Trading System. Around €65-70 per tonne of CO₂. At full ETS rates, MSC Shipmanagement Ltd, one of three MSC entities in the database, faces €373 million in annual carbon costs across 374 vessels. In 2024, companies owe 40% of that. It rises to 70% in 2025 and 100% from 2026.
+Now I lay them out in a spiral, like the seeds in a sunflower. The ships that reported the most CO₂ sit near the center. A ship's rank can change quite a bit from one year to the next, so its dot needs to move.
 
-## Rendering 12,000 ships
+A ship keeps its IMO number even if its name, owner or flag changes. That's how I know [these two reports](https://seafloor.pages.dev/#globe?year=2025&from=2024&imo=9313228) belong to the same ship.
 
-The naive approach would be to create a mesh for each vessel. That's 12,000 draw calls per frame, which is roughly 11,900 too many for 60fps.
+For the animation I [match on both the IMO number and the registry](https://github.com/marcoshaber99/seafloor/blob/3433bb937d0a088fd176abde44b5f3766e153edf/lib/instances.ts#L107-L122). A ship that stays in the same group moves to its new spot. For *Baltic Shearwater*, the dot fades out near Cyprus and another one appears near Liberia.
 
-Instead, every vessel renders through a single `InstancedMesh`. One geometry, one material, one draw call. Each vessel gets a slot in an `InstancedBufferAttribute` with its position, color, and metadata encoded as floats. The GPU handles the rest.
+I draw all the ships with one Three.js `InstancedMesh`. A shader on the GPU moves each dot between its old and new positions. The fiddly bit was getting clicks to work halfway through a move.
 
-The color for each dot comes from a logarithmic ramp. Raw CO₂ values range from a few hundred tonnes to over 125,000, so a linear scale would make everything look the same. Log-scaling spreads the distribution out. Blue for low emitters, through green and yellow, to red and pink for the heaviest polluters.
+Say you click a dot as it passes under your cursor. The position I've stored for that ship is where it'll end up, which might be several dots away. So if you click during the animation, I [repeat the calculation on the CPU](https://github.com/marcoshaber99/seafloor/blob/3433bb937d0a088fd176abde44b5f3766e153edf/components/globe/VesselLayer.tsx#L29-L55) to find the ship under your cursor at that instant.
 
-Switching years is just swapping the buffer. No geometry rebuild, no new meshes. The binary files are fetched once and cached, so year transitions are near-instant after first load.
+## Did emissions go up?
 
-The stack is React Three Fiber and Three.js, running on Next.js with a static export.
+Adding up the full-year reports, I get 147.2 million tonnes of CO₂ in 2024 and 152.2 million in 2025. That's a **3.38% increase**.
 
-## Why binary, not JSON
+But the list of ships changed. The EU [expanded reporting in 2025](https://climate.ec.europa.eu/areas-action/transport-decarbonisation/reducing-emissions-shipping-sector/faq-monitoring-reporting-and-verification-maritime-transport-emissions_en) to include offshore vessels and smaller general cargo ships. I wanted to know what happened to the ships I could follow from one year to the next.
 
-The first version used JSON. About 4MB per year, thousands of objects to parse, all of which had to be converted into typed arrays before the GPU could touch them.
+I found 10,052 ships that reported positive CO₂ in both years. Together, they reported **3.50% less**. They could have sailed fewer miles. I'd need more than two annual totals to say they'd become more efficient.
 
-The binary format skips all of that. Each year is a flat file of 11 floats per vessel. Fetch it, slice off a small header, pass it straight to the GPU. No parsing, no intermediate objects. Files dropped from 4MB to about 500KB.
+That's why [Compare](https://seafloor.pages.dev/#globe?year=2025&from=2024) shows both figures. Select Liberia and the comparison narrows to the 1,510 ships that appear in the Liberian group both years.
 
-Vessel names and metadata that the UI needs live in a separate JSON index. The binary handles rendering. The JSON handles lookups.
+<figure>
+  <a href="https://seafloor.pages.dev/#globe?year=2025&from=2024&registry=LR">
+    <img src="/blog/seafloor-liberia.webp" width="1520" height="1020" loading="lazy" className="mb-3" alt="The 1,510 ships grouped under Liberia in both years reported 4.08% less CO₂ in 2025 than in 2024." />
+  </a>
+  <figcaption>Liberia, 2024 to 2025. Each line is one ship. Blue means it reported less CO₂ and orange means more. Longer lines show larger changes in tonnes.</figcaption>
+</figure>
 
-## The zoom problem
+*MSC Vulcano II* is one of the 10,052 ships in the first comparison. It doesn't get a line in this one. In 2024 it was still registered here in Limassol.
 
-At overview zoom, the globe looks cinematic. Dense clusters glow, you can see the global pattern. But zoom into one of those clusters and it falls apart. Soft circular falloff on each point, additive blending stacking brightness, bloom amplifying all of it. Instead of individual ships, you get a white blur.
+Even matching the ship by name *before* it changed names would have been tricky. In the [2018 report](https://seafloor.pages.dev/#globe?year=2018&imo=9313228) it's listed as *Baltic Shearewater*. There's an extra “e” in there.
 
-The fix was making everything zoom-aware. Point size scales inversely with camera distance. The fragment shader tightens its edge falloff when you're close. Bloom intensity drops. At far zoom, clusters glow. At close zoom, you see distinct dots with subtle color. The transition is smooth because all three parameters read from the same camera distance uniform.
+---
 
-## What you can actually do with it
+*Correction.* In the original post I estimated what one company owed under the EU Emissions Trading System. The reports give me tonnes of CO₂. The [€70 per tonne](https://github.com/marcoshaber99/seafloor/blob/dc844072c64f5fed71e866bf5ef610870c67fbd9/scripts/parse_thetis.py#L34-L35) came from a constant in my Python script. I can't tell what the company paid from these files, so I've removed the estimate.
 
-You can search for any vessel by name or IMO number. The globe rotates to center on it and shows a detail card with emissions data. You can search by company to highlight an entire fleet. MSC's 374 ships light up across a dozen flag states.
-
-There are three color modes. CO₂ total shows who pollutes most in absolute terms. EU ETS cost shows the financial exposure. Ship type mode colors vessels by category so you can see where the tankers cluster versus the container ships.
-
-Filters let you narrow by ship type or flag state. The time slider covers 2018 to 2024, so you can watch the fleet evolve. There's a visible dip in 2020-2021 if you're looking for it.
-
-The whole thing runs client-side. Static export, no server, no API. The data files are baked in at build time and served from Cloudflare Pages.
-
-<LinkCard 
-  title="Try Seafloor" 
-  href="https://seafloor.pages.dev/" 
-/>
-
-## Source
-
-The repo is open source. The data pipeline, the shaders, the binary format, all of it.
-
-If you work in maritime and spot something wrong with how I'm interpreting the data, I'd genuinely like to know.
-
-<LinkCard 
-  title="Seafloor on GitHub" 
-  href="https://github.com/marcoshaber99/seafloor" 
-/>
-
-<LinkCard 
-  title="THETIS-MRV Public Reports" 
-  href="https://mrv.emsa.europa.eu/#public/emission-report" 
-/>
+<LinkCard title="Open Seafloor" href="https://seafloor.pages.dev/" />
+<LinkCard title="Source code and data" href="https://github.com/marcoshaber99/seafloor" />
