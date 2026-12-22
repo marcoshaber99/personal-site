@@ -78,6 +78,7 @@ export async function generateMetadata({
       description: post.excerpt,
       type: "article",
       publishedTime: post.date,
+      modifiedTime: post.updated,
       authors: ["Marco Haber"],
       images: [postImage(slug, post.title)],
     },
@@ -112,6 +113,12 @@ export default async function BlogPost({
           <time dateTime={post.date}>{formatDate(post.date, "long")}</time>
           <span aria-hidden="true"> · </span>
           {post.readTime} min read
+          {post.updated && (
+            <span className="block sm:inline">
+              <span className="hidden sm:inline" aria-hidden="true"> · </span>
+              Updated <time dateTime={post.updated}>{formatDate(post.updated, "long")}</time>
+            </span>
+          )}
         </p>
         <div className="prose prose-neutral mt-12 max-w-none dark:prose-invert prose-headings:text-balance prose-headings:font-medium prose-headings:tracking-tight prose-h2:mt-12 prose-h2:text-2xl prose-h3:text-xl prose-p:leading-7 prose-p:text-foreground/85 prose-strong:font-medium prose-strong:text-foreground prose-img:rounded-[3px] prose-hr:border-border prose-blockquote:border-l-border prose-blockquote:font-normal prose-blockquote:not-italic prose-blockquote:text-muted-foreground">
           <MDXRemote

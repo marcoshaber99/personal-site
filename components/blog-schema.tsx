@@ -10,6 +10,7 @@ export default function BlogSchema({ slug }: { slug: string }) {
     "@type": "BlogPosting",
     headline: post.title,
     datePublished: post.date,
+    dateModified: post.updated,
     author: {
       "@type": "Person",
       name: "Marco Haber",

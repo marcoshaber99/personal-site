@@ -1,4 +1,5 @@
 import { ArrowUpRight } from "lucide-react";
+import Link from "next/link";
 import { projects } from "@/data/content";
 import { Section } from "./section";
 
@@ -30,7 +31,7 @@ export default function Projects() {
               <span className="col-start-2 row-start-1 text-sm tabular-nums text-muted-foreground sm:col-start-3">
                 {project.date}
               </span>
-              <p className="col-span-2 flex gap-3 text-sm text-muted-foreground sm:col-span-1 sm:col-start-2 sm:row-start-1">
+              <p className="col-span-2 flex flex-wrap gap-x-2 gap-y-1 text-sm text-muted-foreground sm:col-span-1 sm:col-start-2 sm:row-start-1 sm:gap-x-3">
                 <span>{project.category}</span>
                 {project.github && (
                   <>
@@ -43,6 +44,14 @@ export default function Projects() {
                     >
                       Source
                     </a>
+                  </>
+                )}
+                {project.writeup && (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <Link href={project.writeup} className="link hover:text-foreground">
+                      Write-up
+                    </Link>
                   </>
                 )}
               </p>
