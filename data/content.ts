@@ -10,6 +10,7 @@ export const projects: {
   status?: string;
   link?: string;
   github?: string;
+  writeup?: string;
   category: string;
   date: string;
   isPrivate: boolean;
@@ -47,10 +48,11 @@ export const projects: {
   {
     title: "Seafloor",
     description:
-      "Open-source globe of CO₂ emissions reported by 25,417 ships under EU THETIS-MRV from 2018 to 2025. Explore individual ships and compare the same fleet across years.",
-    stack: "Built with React Three Fiber, Three.js and WebGL, served from Cloudflare Pages, with a Python pipeline preparing the dataset.",
+      "Interactive globe of EU shipping emissions covering 25,417 ships from 2018 to 2025. Each dot opens a ship's CO₂ history. Pick two years to see how emissions changed for the ships that reported in both.",
+    stack: "Next.js, React Three Fiber, Three.js, WebGL, Python, Cloudflare Pages.",
     link: "https://seafloor.pages.dev",
     github: "https://github.com/marcoshaber99/seafloor",
+    writeup: "/blog/seafloor",
     category: "Data Visualization",
     date: "2026",
     isPrivate: false,
